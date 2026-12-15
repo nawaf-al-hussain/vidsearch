@@ -102,12 +102,37 @@ still gives one frame. `--fps` caps how close kept frames can be, which thins ou
 and cuts between shots of very similar brightness and colour may not be detected, and a long scene is
 represented by a single frame.
 
+## 🌐 Multilingual queries
+
+The default encoder's text tower is English-only, so a Bangla or Hindi query lands near
+random frames. Two ways to search in your own language, depending on what the answer
+should come from:
+
+**What the frames show** — index with the multilingual encoder plugin, then query as usual:
+
+```sh
+vidsearch index ./my_videos --encoder siglip_multi
+vidsearch search "শিশুটি বল নিয়ে খেলছে"          # the child is playing with a ball
+vidsearch search "एक लाल गाड़ी सड़क पर"           # a red car on the road
+```
+
+`siglip_multi` defaults to Google's multilingual SigLIP checkpoint (`ViT-B-16-SigLIP-i18n-256`),
+and LAION's NLLB-CLIP (200+ languages) is reachable through the same plugin with
+`--model nllb-clip-base-siglip --pretrained mrl`. Multilingual checkpoints vary by language —
+how well a query language works depends on its share of the checkpoint's training data, so try
+a couple of phrasings.
+
+**What was said** — for speech and transcripts, cross-language retrieval (a Bangla query
+matched against English transcript text via `multilingual-e5-small`) is being built separately
+in #53 as an opt-in extra. The two complement each other: the encoder matches your words to
+what the frames *show*, translation matches them to what was *said*.
+
 ## 🗺️ Roadmap
 - [x] Scene-change frame extraction
 - [x] Whisper transcript search (hybrid)
 - [x] Gradio web UI + Hugging Face Space
-- [ ] YouTube URL source
-- [ ] Multilingual queries (Bangla, Hindi, …)
+- [x] YouTube URL source
+- [x] Multilingual queries (Bangla, Hindi, …)
 - [ ] Search by example image
 - [ ] Chroma / Qdrant / LanceDB backends
 - [x] Benchmarks (CPU vs GPU)
